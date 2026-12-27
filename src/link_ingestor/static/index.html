@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{APP_TITLE}}</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="status-dot" id="health-dot" title="Checking service health"></span>
+        <div>
+          <h1 id="app-title">{{APP_TITLE}}</h1>
+          <p class="subtitle">Collect social and web links, deduplicate batches, and export clean CSVs.</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="mono-pill" id="utc-clock" aria-live="off">UTC --:--:--</span>
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="auth-toggle-btn">API Key</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="card auth-bar hidden" id="auth-bar" aria-label="API authentication">
+      <div class="auth-bar-row">
+        <div>
+          <strong>API key required</strong>
+          <p class="muted-sm">This instance protects API endpoints with an access key. The key stays in this browser tab only (sessionStorage).</p>
+        </div>
+        <form id="auth-form" class="auth-form">
+          <label for="api-key-input" class="sr-only">API key</label>
+          <input id="api-key-input" type="password" autocomplete="off" placeholder="Paste API key" />
+          <button type="submit" class="btn btn-primary btn-sm">Unlock</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="auth-clear-btn">Clear</button>
+        </form>
+      </div>
+    </section>
+
+    <div id="status-banner" class="banner hidden" role="status" aria-live="polite">
+      <span id="status-banner-text"></span>
+      <button type="button" class="banner-close" id="banner-close-btn" aria-label="Dismiss notification">Dismiss</button>
+    </div>
+
+    <section class="metrics-grid" aria-label="Storage summary">
+      <article class="metric-card">
+        <span class="metric-label">Stored batches</span>
+        <strong class="metric-value" id="stat-batches">0</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Unique links</span>
+        <strong class="metric-value" id="stat-links">0</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Duplicates skipped</span>
+        <strong class="metric-value" id="stat-duplicates">0</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Buffer capacity</span>
+        <strong class="metric-value" id="stat-capacity">0 / 50</strong>
+      </article>
+    </section>
+
+    <section class="ingest-grid" aria-label="Ingest links">
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>JSON payload</h2>
+            <p class="muted-sm">Upload an exported JSON file or paste a payload directly.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="load-sample-btn">Load sample</button>
+        </div>
+
+        <form id="json-upload-form" class="stack-sm">
+          <label class="dropzone" id="file-dropzone" for="json-file-input">
+            <input id="json-file-input" type="file" accept=".json,application/json" />
+            <span class="dropzone-title" id="dropzone-label">Drop a JSON file here or click to browse</span>
+            <span class="dropzone-hint">Supports POST /ingest schema and userscript export JSON</span>
+          </label>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="upload-btn">Upload JSON file</button>
+          </div>
+        </form>
+
+        <div class="divider"><span>or paste raw JSON</span></div>
+
+        <form id="json-paste-form" class="stack-sm">
+          <label for="json-paste-input" class="sr-only">JSON payload text</label>
+          <textarea
+            id="json-paste-input"
+            class="mono-input"
+            rows="6"
+            placeholder='{"source":"api","page":"https://example.org","platform":"x","startDate":"2026-01-01","endDate":"2026-02-13","items":[]}'
+          ></textarea>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-secondary" id="paste-ingest-btn">Ingest pasted JSON</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Manual links</h2>
+            <p class="muted-sm">Paste one HTTP or HTTPS URL per line to create a batch.</p>
+          </div>
+          <span class="mono-pill" id="manual-line-count">0 lines</span>
+        </div>
+
+        <form id="manual-form" class="stack-sm">
+          <div class="form-row-2">
+            <div class="field">
+              <label for="manual-platform">Platform</label>
+              <select id="manual-platform" name="platform">
+                <option value="x">x</option>
+                <option value="instagram">instagram</option>
+                <option value="facebook">facebook</option>
+                <option value="tiktok">tiktok</option>
+                <option value="youtube">youtube</option>
+                <option value="linkedin">linkedin</option>
+                <option value="web">web</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="manual-date">Date (optional ISO)</label>
+              <input id="manual-date" name="dateISO" type="text" placeholder="2026-02-13T12:00:00Z" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="manual-source">Source label</label>
+            <input id="manual-source" name="source" type="text" value="manual" maxlength="128" />
+          </div>
+
+          <div class="field">
+            <label for="manual-urls">URLs (one per line)</label>
+            <textarea
+              id="manual-urls"
+              name="urls"
+              class="mono-input"
+              rows="9"
+              placeholder="https://x.com/example/status/1000000000000000001&#10;https://www.instagram.com/p/EXAMPLE001/"
+            ></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="manual-save-btn">Save links</button>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <section class="card table-card" aria-label="Ingested records">
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Data view">
+          <button type="button" class="tab active" role="tab" aria-selected="true" id="tab-links">All links</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" id="tab-batches">Ingest batches</button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-btn">Refresh</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="download-latest-btn">Latest CSV</button>
+          <button type="button" class="btn btn-primary btn-sm" id="download-all-btn">All CSV</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="clear-all-btn">Clear all</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="filter-search">
+          <label for="search-input" class="sr-only">Search links or batches</label>
+          <input id="search-input" type="search" placeholder="Filter by URL, caption, source, or page..." />
+        </div>
+        <div class="filter-platform">
+          <label for="platform-filter" class="sr-only">Filter by platform</label>
+          <select id="platform-filter">
+            <option value="">All platforms</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="reset-filters-btn">Reset</button>
+      </div>
+
+      <div id="links-panel" class="table-wrap" role="tabpanel" aria-labelledby="tab-links">
+        <table id="links-table">
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>URL</th>
+              <th>Caption / text</th>
+              <th>Date</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="links-tbody"></tbody>
+        </table>
+        <div id="links-empty" class="empty-state hidden">
+          <p class="empty-title">No links match yet</p>
+          <p class="muted-sm">Upload a JSON payload, paste links manually, or clear your current filters.</p>
+        </div>
+      </div>
+
+      <div id="batches-panel" class="table-wrap hidden" role="tabpanel" aria-labelledby="tab-batches">
+        <table id="batches-table">
+          <thead>
+            <tr>
+              <th>Batch ID</th>
+              <th>Received (UTC)</th>
+              <th>Platform</th>
+              <th>Source</th>
+              <th>Links</th>
+              <th>Dupes</th>
+              <th>Page</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="batches-tbody"></tbody>
+        </table>
+        <div id="batches-empty" class="empty-state hidden">
+          <p class="empty-title">No ingest batches stored</p>
+          <p class="muted-sm">Send a POST request to /ingest or use one of the input panels above.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <p>
+      Storage is ephemeral in memory for this server instance (oldest batches roll off past the configured limit).
+      API endpoints: <code>POST /ingest</code>, <code>GET /api/ingests</code>, <code>GET /download/latest.csv</code>, <code>GET /health</code>.
+    </p>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

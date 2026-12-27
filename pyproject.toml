@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=75.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "link-ingestor"
+version = "2.0.0"
+description = "Lightweight FastAPI service and web dashboard for collecting, deduplicating, and exporting social and web links to CSV."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [
+  { name = "Abdulrahman Damilare Jimoh (Crestora Ventures)" }
+]
+dependencies = [
+  "fastapi==0.168.5",
+  "uvicorn[standard]==0.58.0",
+  "pydantic==2.14.4",
+  "python-multipart==0.0.37",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.2.0",
+  "httpx==0.29.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+link_ingestor = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

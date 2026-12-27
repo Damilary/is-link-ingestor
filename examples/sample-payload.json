@@ -1,0 +1,33 @@
+{
+  "source": "browser-userscript",
+  "page": "https://example.org/social-feed",
+  "platform": "x",
+  "startDate": "2026-01-01",
+  "endDate": "2026-02-13",
+  "items": [
+    {
+      "platform": "x",
+      "dateISO": "2026-01-12T10:30:00Z",
+      "url": "https://x.com/example/status/1000000000000000001",
+      "text": "Quarterly community update thread"
+    },
+    {
+      "platform": "instagram",
+      "dateISO": "2026-01-19T14:15:00Z",
+      "url": "https://www.instagram.com/p/EXAMPLE001/",
+      "text": "Behind the scenes reel recap"
+    },
+    {
+      "platform": "facebook",
+      "dateISO": "2026-02-02T09:00:00Z",
+      "url": "https://www.facebook.com/example/posts/1000000000000000002",
+      "text": "Workshop schedule announcement"
+    },
+    {
+      "platform": "tiktok",
+      "dateISO": "2026-02-10T18:45:00Z",
+      "url": "https://www.tiktok.com/@example/video/1000000000000000003",
+      "text": "60-second highlight clip"
+    }
+  ]
+}
