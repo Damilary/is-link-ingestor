@@ -1,6 +1,6 @@
 # AGENTS.md - Link Ingestor
 
-Project instructions for AI coding agents working on `is-link-ingestor`.
+Project instructions for AI coding agents working on `link-ingestor`.
 
 ## Architecture
 

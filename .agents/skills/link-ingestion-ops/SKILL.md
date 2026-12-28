@@ -1,11 +1,11 @@
 ---
 name: link-ingestion-ops
-description: Run, configure, extend, test, and deploy is-link-ingestor safely with strict security defaults, XSS-safe DOM updates, and CSV export verification.
+description: Run, configure, extend, test, and deploy link-ingestor safely with strict security defaults, XSS-safe DOM updates, and CSV export verification.
 ---
 
 # Link Ingestion Ops
 
-Use this skill when working on `is-link-ingestor` (FastAPI link collection service and static dashboard).
+Use this skill when working on `link-ingestor` (FastAPI link collection service and static dashboard).
 
 ## 1. Local startup
 
