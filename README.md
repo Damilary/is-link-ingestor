@@ -6,7 +6,7 @@ It runs locally or inside a container with a bounded in-memory buffer and option
 
 ## Origin story
 
-In February 2026, Inside Success digital operations needed to pull post links published between January 1 and February 13 across twelve regional social accounts on X, Instagram, Facebook, and TikTok (NG, UK, and GH channels). Gathering those links manually across single-page feeds was slow and easy to miss entries.
+In early 2026, a multi-account social operations team needed to gather post links across several regional social accounts and platforms for recurring digital reporting. Collecting those links manually across single-page feeds was slow and easy to miss entries.
 
 To solve the immediate reporting task and build reusable tooling, I paired a browser userscript (OrangeMonkey) that collected post links and captions while scrolling with a small FastAPI receiver deployed on Cloud Run (`link-ingestor`). This v2 release generalizes the service into a configurable utility with a rebuilt dashboard, stricter security defaults, automated tests, and container packaging.
 

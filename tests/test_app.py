@@ -93,6 +93,25 @@ def test_static_frontend_has_no_unsafe_dom_sinks():
     assert "InsideSuccess" not in js_text
 
 
+def test_public_docs_exclude_client_specific_names():
+    repo_root = Path(__file__).resolve().parents[1]
+    public_docs = [repo_root / "README.md"]
+    docs_dir = repo_root / "docs"
+    if docs_dir.is_dir():
+        public_docs.extend(
+            path
+            for path in sorted(docs_dir.rglob("*"))
+            if path.is_file() and path.suffix.lower() in {".md", ".rst", ".txt"}
+        )
+
+    for doc_path in public_docs:
+        content = doc_path.read_text(encoding="utf-8")
+        for forbidden in ("InsideSuccess", "Inside Success"):
+            assert forbidden not in content, (
+                f"{doc_path.relative_to(repo_root)} contains a client-specific reference"
+            )
+
+
 def test_ingest_deduplicates_and_normalizes_urls():
     client = make_client()
     payload = sample_payload(
